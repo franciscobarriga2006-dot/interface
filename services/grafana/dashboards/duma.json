@@ -1,0 +1,100 @@
+{
+  "uid": "duma-main",
+  "title": "dUMA - Dashboard",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 3,
+  "editable": true,
+  "refresh": "5s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    { "type": "gauge", "title": "Temperatura (te)", "gridPos": { "x": 0, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"te\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "celsius", "min": 0, "max": 50 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+    { "type": "gauge", "title": "Humedad (hr)", "gridPos": { "x": 6, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"hr\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+    { "type": "gauge", "title": "Presión (pa)", "gridPos": { "x": 12, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"pa\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "pressurehpa", "min": 850, "max": 950 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+    { "type": "gauge", "title": "MP 1.0 (p01)", "gridPos": { "x": 18, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"p01\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 100 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+
+    { "type": "gauge", "title": "MP 2.5 (p25)", "gridPos": { "x": 0, "y": 8, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"p25\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 150 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+    { "type": "gauge", "title": "MP 10 (p10)", "gridPos": { "x": 6, "y": 8, "w": 6, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "targets": [{ "refId": "A", "query": "from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"sensores\" and r._field == \"p10\") |> last()" }],
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 200 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showThresholdMarkers": true }
+    },
+
+    { "type": "timeseries", "title": "Serie Te/Hr/Pa",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensores\" and (r._field == \"te\" or r._field == \"hr\" or r._field == \"pa\"))\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")" }
+      ],
+      "options": { "legend": { "showLegend": true } }
+    },
+
+    { "type": "timeseries", "title": "Serie PM (p01/p25/p10)",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensores\" and (r._field == \"p01\" or r._field == \"p25\" or r._field == \"p10\"))\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> yield(name: \"mean\")" }
+      ],
+      "options": { "legend": { "showLegend": true } }
+    },
+
+    { "type": "timeseries", "title": "Histogramas finos (h01 y h03)",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensores\" and (r._field == \"h01\" or r._field == \"h03\"))\n  |> aggregateWindow(every: 10s, fn: sum, createEmpty: false)\n  |> yield(name: \"sum\")" }
+      ],
+      "options": { "legend": { "showLegend": true } }
+    },
+
+    { "type": "timeseries", "title": "Histogramas medios (h05 y h10)",
+      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensores\" and (r._field == \"h05\" or r._field == \"h10\"))\n  |> aggregateWindow(every: 10s, fn: sum, createEmpty: false)\n  |> yield(name: \"sum\")" }
+      ],
+      "options": { "legend": { "showLegend": true } }
+    },
+
+    { "type": "timeseries", "title": "Histogramas gruesos (h25 y h50)",
+      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 8 },
+      "datasource": { "type": "influxdb", "uid": "influxdb" },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensores\" and (r._field == \"h25\" or r._field == \"h50\"))\n  |> aggregateWindow(every: 10s, fn: sum, createEmpty: false)\n  |> yield(name: \"sum\")" }
+      ],
+      "options": { "legend": { "showLegend": true } }
+    }
+  ],
+  "templating": { "list": [] }
+}
